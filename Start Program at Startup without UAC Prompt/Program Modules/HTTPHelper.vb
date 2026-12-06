@@ -220,6 +220,7 @@ Public Class HttpHelper
     Private lastException As Exception = Nothing
     Private boolRunDownloadStatusUpdatePluginInSeparateThread As Boolean = True
     Private downloadStatusUpdaterThread As Threading.Thread = Nothing
+    Private downloadStatusCancellation As Threading.CancellationTokenSource = Nothing
     Private _intDownloadThreadSleepTime As Integer = 1000
     Private intDownloadBufferSize As Integer = 8191 ' The default is 8192 bytes or 8 KBs.
 
@@ -780,15 +781,14 @@ Public Class HttpHelper
     End Property
 
     Private Sub DownloadStatusUpdaterThreadSubroutine()
+        Dim cancellation = downloadStatusCancellation
         Try
-beginAgain:
-            downloadStatusUpdater(downloadStatusDetails)
-            Threading.Thread.Sleep(_intDownloadThreadSleepTime)
-            GoTo beginAgain
-        Catch ex As Threading.ThreadAbortException
-            ' Does nothing
-        Catch ex2 As Reflection.TargetInvocationException
-            ' Does nothing
+            While Not cancellation.IsCancellationRequested
+                downloadStatusUpdater(downloadStatusDetails)
+                If cancellation.Token.WaitHandle.WaitOne(_intDownloadThreadSleepTime) Then Exit While
+            End While
+        Catch ex As Reflection.TargetInvocationException
+            ' The UI callback may no longer be available while the download is stopping.
         End Try
     End Sub
 
@@ -802,6 +802,7 @@ beginAgain:
             ' into the class instance by the programmer who's using this class in his/her program.
             If boolRunDownloadStatusUpdatePluginInSeparateThread Then
                 If downloadStatusUpdaterThread Is Nothing Then
+                    downloadStatusCancellation = New Threading.CancellationTokenSource()
                     downloadStatusUpdaterThread = New Threading.Thread(AddressOf DownloadStatusUpdaterThreadSubroutine) With {
                         .IsBackground = True,
                         .Priority = Threading.ThreadPriority.Lowest,
@@ -816,14 +817,10 @@ beginAgain:
     End Sub
 
     Private Sub AbortDownloadStatusUpdaterThread()
-        Try
-            If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                downloadStatusUpdaterThread.Abort()
-                downloadStatusUpdaterThread = Nothing
-            End If
-        Catch ex As Exception
-            ' Does nothing
-        End Try
+        If downloadStatusUpdaterThread IsNot Nothing Then
+            downloadStatusCancellation?.Cancel()
+            downloadStatusUpdaterThread = Nothing
+        End If
     End Sub
 
     ''' <summary>Gets the file size of a file on a remote HTTP server..</summary>
@@ -1057,11 +1054,6 @@ beginAgain:
 
                     lngBytesReadFromInternet = responseStream.Read(dataBuffer, 0, dataBuffer.Length) ' Reads more data into our data buffer.
                 End While
-
-                If downloadStatusUpdaterThread IsNot Nothing And boolRunDownloadStatusUpdatePluginInSeparateThread Then
-                    downloadStatusUpdaterThread.Abort()
-                    downloadStatusUpdaterThread = Nothing
-                End If
 
                 AbortDownloadStatusUpdaterThread()
 
