@@ -9,7 +9,6 @@
     ' NetworkAvailabilityChanged: Raised when the network connection is connected or disconnected.
     Partial Friend Class MyApplication
         Private Sub MyApplication_Startup(sender As Object, e As ApplicationServices.StartupEventArgs) Handles Me.Startup
-            Global.System.Windows.Forms.Application.SetDefaultFont(New Global.System.Drawing.Font("Microsoft Sans Serif", 8.25!))
             If IO.File.Exists("updater.exe") Then
                 SearchForProcessAndKillIt("updater.exe", False)
                 IO.File.Delete("updater.exe")
