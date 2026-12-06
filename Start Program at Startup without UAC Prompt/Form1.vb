@@ -1,5 +1,4 @@
 ﻿Imports Microsoft.Win32.TaskScheduler
-Imports IWshRuntimeLibrary
 
 Public Class Form1
     Private Const strTaskFolderName As String = "Run at User Logon with Administrator Privileges"
@@ -27,9 +26,9 @@ Public Class Form1
 
     Private Sub createShortcut(locationOfShortcut As String, pathToExecutable As String, iconPath As String, Title As String, Optional arguments As String = Nothing)
         Try
-            Dim WshShell As New WshShell
+            Dim WshShell As Object = CreateObject("WScript.Shell")
             ' short cut files have a .lnk extension
-            Dim shortCut As IWshShortcut = DirectCast(WshShell.CreateShortcut(locationOfShortcut), IWshShortcut)
+            Dim shortCut As Object = WshShell.CreateShortcut(locationOfShortcut)
 
             ' set the shortcut properties
             With shortCut

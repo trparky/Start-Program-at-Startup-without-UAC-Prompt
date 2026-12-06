@@ -137,7 +137,7 @@ Namespace checkForUpdates
         End Function
 
         Private Shared Function SHA256ChecksumStream(ByRef stream As Stream) As String
-            Using SHA256Engine As New Security.Cryptography.SHA256CryptoServiceProvider
+            Using SHA256Engine As Security.Cryptography.SHA256 = Security.Cryptography.SHA256.Create()
                 Return BitConverter.ToString(SHA256Engine.ComputeHash(stream)).ToLower().Replace("-", "").Trim
             End Using
         End Function
@@ -206,14 +206,15 @@ Namespace checkForUpdates
 
                 memoryStream.Position = 0
 
-                Using fileStream As New FileStream(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe"), FileMode.OpenOrCreate)
+                Using fileStream As New FileStream(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe"), FileMode.Create)
                     memoryStream.CopyTo(fileStream)
                 End Using
             End Using
 
             Dim startInfo As New ProcessStartInfo With {
                 .FileName = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "updater.exe"),
-                .Arguments = $"--programcode={programCode}"
+                .Arguments = $"--programcode={programCode}",
+                .UseShellExecute = True
             }
             If Not CanWriteToFolder(AppDomain.CurrentDomain.BaseDirectory) Then startInfo.Verb = "runas"
             Process.Start(startInfo)
