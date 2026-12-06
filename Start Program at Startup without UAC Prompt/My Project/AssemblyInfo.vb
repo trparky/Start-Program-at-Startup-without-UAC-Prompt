@@ -32,6 +32,4 @@ Imports System.Runtime.InteropServices
 ' <Assembly: AssemblyVersion("1.0.*")>
 
 <Assembly: AssemblyVersion("1.0.0.0")>
-<Assembly: AssemblyFileVersion("2.4.3.19")>
-<Assembly: AssemblyInformationalVersion("2.4.3.19")>
-<Assembly: System.Runtime.Versioning.SupportedOSPlatform("windows10.0.19041.0")>
+<Assembly: AssemblyFileVersion("2.4.4.20")>
