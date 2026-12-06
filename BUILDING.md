@@ -1,24 +1,25 @@
-# Building and publishing
+## Building from Source
 
-This Visual Basic Windows Forms application targets .NET 10 and Windows 10 version 2004 or newer. Open the solution in a Visual Studio version that supports .NET 10, or use the .NET 10 SDK from PowerShell.
-
-Build a test copy:
-
+### Prerequisites
+Install dependencies using winget:
 ```powershell
-dotnet build '.\Start Program at Startup without UAC Prompt.sln' --configuration Debug
+winget install -e --id Git.Git
+winget install -e --id Microsoft.DotNet.SDK.10
 ```
 
-Publish a self-contained Windows x64 release:
-
+### Clone the Repository
 ```powershell
-dotnet publish '.\Start Program at Startup without UAC Prompt\Start Program at Startup without UAC Prompt.vbproj' `
-  --configuration Release `
-  --runtime win-x64 `
-  --self-contained true `
-  -p:SatelliteResourceLanguages=en `
-  --output '.\publish\win-x64'
+git clone https://github.com/trparky/Start-Program-at-Startup-without-UAC-Prompt.git
+cd .\Start-Program-at-Startup-without-UAC-Prompt\
 ```
 
-Distribute the entire publish folder. The EXE alone does not include the application DLL, configuration files, dependencies, or the .NET runtime.
+### Restore Required Packages
+```powershell
+dotnet restore '.\Start Program at Startup without UAC Prompt.sln'
+```
 
-Before releasing, test on Windows: create and edit a scheduled task, run it through a shortcut, export and import tasks, reopen the app to confirm settings persist, and exercise the app's update flow. The update flow still downloads the existing .NET Framework 4.8.1 updater.
+### Compile Time
+```powershell
+dotnet build '.\Start Program at Startup without UAC Prompt.sln' --configuration Release
+dotnet publish '.\Start Program at Startup without UAC Prompt\Start Program at Startup without UAC Prompt.vbproj' --configuration Release --runtime win-x64 --self-contained true --output '.\Publish'
+```
