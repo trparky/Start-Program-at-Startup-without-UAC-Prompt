@@ -127,7 +127,7 @@ Public Class Form1
             Using taskService As New TaskService
                 If getTaskObject(taskService, listTasks.Text, taskObject) Then
                     Dim lastRunTime As Date = taskObject.LastRunTime.ToUniversalTime.ToLocalTime
-                    lblLastRanOn.Text = $"Task Last Ran At: {lastRunTime.ToLongTimeString} on {lastRunTime.ToLongDateString}"
+                    lblLastRanOn.Text = $"Task Last Ran At: {lastRunTime:T} on {lastRunTime:D}"
                     lastRunTime = Nothing
 
                     If taskObject.State = TaskState.Running Then
