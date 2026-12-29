@@ -1,4 +1,5 @@
-﻿Imports Microsoft.Win32.TaskScheduler
+﻿Imports System.Media
+Imports Microsoft.Win32.TaskScheduler
 
 Public Class Form1
     Private Const strTaskFolderName As String = "Run at User Logon with Administrator Privileges"
@@ -627,13 +628,22 @@ Public Class Form1
     End Function
 
     Private Sub btnAbout_Click(sender As Object, e As EventArgs) Handles btnAbout.Click
-        Dim stringBuilder As New Text.StringBuilder
-        stringBuilder.AppendLine(checkForUpdates.strProgramName)
-        stringBuilder.AppendLine($"Version {checkForUpdates.strDisplayVersionString}")
-        stringBuilder.AppendLine("Written by Tom Parkison.")
-        stringBuilder.AppendLine("Copyright Thomas Parkison 2015-2030.")
+        Dim page As New TaskDialogPage With {
+            .Caption = $"About {checkForUpdates.strProgramName}",
+            .Heading = $"About {checkForUpdates.strProgramName}",
+            .Text = $"Version {checkForUpdates.strDisplayVersionString}",
+            .Icon = New TaskDialogIcon(SystemIcons.Question),
+            .AllowCancel = True,
+            .DefaultButton = TaskDialogButton.OK,
+            .Buttons = New TaskDialogButtonCollection From {
+                TaskDialogButton.OK
+            },
+            .Footnote = $"Written By Thomas Parkison.{vbCrLf}Copyright Thomas Parkison © 2023-2030.",
+            .SizeToContent = True
+        }
 
-        MsgBox(stringBuilder.ToString.Trim, MsgBoxStyle.Information, $"About {checkForUpdates.strProgramName}")
+        SystemSounds.Exclamation.Play()
+        TaskDialog.ShowDialog(Me, page)
     End Sub
 
     Private Sub Form1_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
