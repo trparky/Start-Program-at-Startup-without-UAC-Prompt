@@ -1,6 +1,7 @@
 ﻿Imports System.IO
 Imports System.Text.RegularExpressions
 Imports Newtonsoft.Json.Linq
+Imports System.Media
 
 Namespace checkForUpdates
     Module checkForUpdatesModule
@@ -14,10 +15,6 @@ Namespace checkForUpdates
 
         Public ReadOnly versionInfo As New Version(Application.ProductVersion)
         Public ReadOnly strDisplayVersionString As String = $"{versionInfo.Major}.{versionInfo.Minor} Build {versionInfo.Build}"
-
-        Sub New()
-            If File.Exists("tom") Then strDisplayVersionString &= $" (Update {versionInfo.Revision})"
-        End Sub
     End Module
 
     Class CheckForUpdatesClass
@@ -128,7 +125,7 @@ Namespace checkForUpdates
 
         Private Shared Function SHA256ChecksumStream(ByRef stream As Stream) As String
             Using SHA256Engine As Security.Cryptography.SHA256 = Security.Cryptography.SHA256.Create()
-                Return BitConverter.ToString(SHA256Engine.ComputeHash(stream)).ToLower().Replace("-", "").Trim
+                Return Convert.ToHexStringLower(SHA256Engine.ComputeHash(stream)).Trim
             End Using
         End Function
 
@@ -291,9 +288,40 @@ Namespace checkForUpdates
                         Dim strRemoteBuild As String = latestVersionFromGitHub.Build.ToString()
 
                         If latestVersionFromGitHub.Revision = versionInfo.Revision AndAlso boolShowMessageBox Then
-                            windowObject.Invoke(Sub() MsgBox("You already have the latest version, there is no need to update this program.", MsgBoxStyle.Information, strMessageBoxTitleText))
+                            Dim page As New TaskDialogPage With {
+                                .Caption = "Program Update",
+                                .Heading = "You're running the latest version!",
+                                .Text = $"Your current version is v{strDisplayVersionString}.{vbCrLf}No update is necessary.",
+                                .SizeToContent = True,
+                                .Icon = TaskDialogIcon.Information,
+                                .Buttons = New TaskDialogButtonCollection From {
+                                    TaskDialogButton.OK
+                                }
+                            }
+
+                            SystemSounds.Asterisk.Play()
+                            TaskDialog.ShowDialog(page)
                         ElseIf latestVersionFromGitHub.Revision > versionInfo.Revision Then
-                            If BackgroundThreadMessageBox($"An update to {strProgramName} (version {remoteVersion} Build {strRemoteBuild}) is available to be downloaded, do you want to download and update to this new version?", strMessageBoxTitleText) = MsgBoxResult.Yes Then
+                            Dim updateButton As New TaskDialogButton("&Update Now")
+                            Dim laterButton As New TaskDialogButton("&Remind Me Later")
+
+                            Dim page As New TaskDialogPage With {
+                                .Caption = "Program Update",
+                                .Heading = $"A new version of {strProgramName} is available!",
+                                .Text = $"Version {remoteVersion} Build {strRemoteBuild}{vbCrLf}{vbCrLf}Would you like to download and install this update?",
+                                .SizeToContent = True,
+                                .Icon = TaskDialogIcon.Information,
+                                .Buttons = New TaskDialogButtonCollection From {
+                                    updateButton,
+                                    laterButton
+                                },
+                                .DefaultButton = updateButton
+                            }
+
+                            SystemSounds.Exclamation.Play()
+                            Dim result As TaskDialogButton = TaskDialog.ShowDialog(page)
+
+                            If result.Text = updateButton.Text Then
                                 DownloadAndPerformUpdate()
                             Else
                                 windowObject.Invoke(Sub() MsgBox("The update will not be downloaded.", MsgBoxStyle.Information, strMessageBoxTitleText))
